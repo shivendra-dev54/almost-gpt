@@ -1,0 +1,4 @@
+n_embd: 360
+n_layer: 4
+n_head: 6
+dropout: 0.2

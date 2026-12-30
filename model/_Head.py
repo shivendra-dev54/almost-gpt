@@ -1,5 +1,9 @@
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
 class _Head(nn.Module):
-    def __init__(self, head_size):
+    def __init__(self, head_size, n_embd, block_size, dropout):
         super().__init__()
         self.key = nn.Linear(n_embd, head_size, bias=False)
         self.query = nn.Linear(n_embd, head_size, bias=False)

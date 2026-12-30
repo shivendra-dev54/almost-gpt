@@ -1,13 +1,15 @@
-from .MultiHeadAttention import _MultiHeadAttention
-from .FeedForward import _FeedForward
+import torch.nn as nn
+
+from ._MultiHeadAttention import _MultiHeadAttention
+from ._FeedForward import _FeedForward
 
 class _Block(nn.Module):
     """Transformer block: communication followed by computation."""
-    def __init__(self, n_embd, n_head):
+    def __init__(self, n_embd, n_head, block_size, dropout):
         super().__init__()
         head_size = n_embd // n_head
-        self.sa = _MultiHeadAttention(n_head, head_size, n_embd)
-        self.ffwd = _FeedForward(n_embd)
+        self.sa = _MultiHeadAttention(n_head, head_size, n_embd, block_size, dropout)
+        self.ffwd = _FeedForward(n_embd, dropout)
         self.ln1 = nn.LayerNorm(n_embd)
         self.ln2 = nn.LayerNorm(n_embd)
 

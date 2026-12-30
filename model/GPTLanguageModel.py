@@ -1,12 +1,16 @@
-from .Block import _Block
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+from ._Block import _Block
 
 class GPTLanguageModel(nn.Module):
-    def __init__(self, vocab_size):
+    def __init__(self, vocab_size, n_embd, block_size, n_head, n_layer, dropout):
         super().__init__()
         self.token_embedding_table = nn.Embedding(vocab_size, n_embd)
         self.position_embedding_table = nn.Embedding(block_size, n_embd)
         self.blocks = nn.Sequential(
-            *[_Block(n_embd, n_head=n_head) for _ in range(n_layer)]
+            *[_Block(n_embd, n_head, block_size, dropout) for _ in range(n_layer)]
         )
 
         self.ln_f = nn.LayerNorm(n_embd)
@@ -16,13 +20,13 @@ class GPTLanguageModel(nn.Module):
 
     def __init__weights(self, module):
         if isinstance(module, nn.Linear):
-            torch.nn.init.normal_(module.weight, mean=0.0, std=0.02)
+            nn.init.normal_(module.weight, mean=0.0, std=0.02)
             if module.bias is not None:
-                torch.nn.init.zeros_(module.bias)
+                nn.init.zeros_(module.bias)
         elif isinstance(module, nn.Embedding):
-            torch.nn.init.normal_(module.weight, mean=0.0, std=0.02)
+            nn.init.normal_(module.weight, mean=0.0, std=0.02)
 
-    def forward(self, index, targets=None):
+    def forward(self, index, targets=None, device="cpu"):
         B, T = index.shape
         token_embd = self.token_embedding_table(index)
         pos_embd = self.position_embedding_table(
@@ -44,7 +48,7 @@ class GPTLanguageModel(nn.Module):
             loss = F.cross_entropy(logits_flat, targets_flat)
         return logits, loss
 
-    def generate(self, index, max_new_tokens):
+    def generate(self, index, max_new_tokens, block_size):
         for _ in range(max_new_tokens):
             index_cond = index[:, -block_size:]
             logits, _ = self.forward(index_cond)

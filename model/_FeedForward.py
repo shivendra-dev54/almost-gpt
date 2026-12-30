@@ -1,6 +1,8 @@
+import torch.nn as nn
+
 class _FeedForward(nn.Module):
     """a simple linear layer followed by non-linearity"""
-    def __init__(self, n_embd):
+    def __init__(self, n_embd, dropout):
         super().__init__()
         self.net = nn.Sequential(
             nn.Linear(n_embd, 4 * n_embd),
