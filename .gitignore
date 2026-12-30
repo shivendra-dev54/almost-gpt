@@ -1,3 +1,6 @@
 .venv/
 
 output/*.pkl
+
+data/raw/*.txt
+data/processed/*.txt

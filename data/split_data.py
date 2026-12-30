@@ -13,10 +13,9 @@ def split_data(dataset_path, output_dir):
 
     return f"{output_dir}/train.txt", f"{output_dir}/test.txt"
 
-if __name__ == "__main___":
-    dataset_path = "./data/raw/dataset.txt"
-    output_dir = "./data/processed"
-    split_data(
-        dataset_path,
-        output_dir
-    )
+dataset_path = "./data/raw/dataset.txt"
+output_dir = "./data/processed"
+split_data(
+    dataset_path,
+    output_dir
+)
